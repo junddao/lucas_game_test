@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { randInt, makeProblem } from '../game.js';
 import { checkAnswer } from '../game.js';
 import { initState, STAGES, QUESTIONS_PER_STAGE } from '../game.js';
+import { recordCorrect, isRewardStage, finishDay } from '../game.js';
 
 // 결정적 테스트를 위해 가짜 rng(고정 시퀀스)를 쓴다.
 function seqRng(values) {
@@ -69,4 +70,44 @@ test('initState: 1일차, 0단계, 자원 0', () => {
   assert.equal(s.blocks, 0);
   assert.equal(s.muted, false);
   assert.equal(QUESTIONS_PER_STAGE, 3);
+});
+
+test('recordCorrect: 정답 시 해당 자원 +1, 문제 인덱스 증가', () => {
+  let s = initState(); // day 단계(reward: diamonds)
+  s = recordCorrect(s);
+  assert.equal(s.diamonds, 1);
+  assert.equal(s.questionInStage, 1);
+  assert.equal(s.stageIndex, 0); // 아직 같은 단계
+});
+
+test('recordCorrect: 3문제 다 맞히면 다음 단계로, 인덱스 리셋', () => {
+  let s = initState();
+  s = recordCorrect(s);
+  s = recordCorrect(s);
+  s = recordCorrect(s);
+  assert.equal(s.stageIndex, 1);        // 저녁 단계
+  assert.equal(s.questionInStage, 0);
+  assert.equal(s.diamonds, 3);
+});
+
+test('recordCorrect는 원본 상태를 변경하지 않는다(순수)', () => {
+  const s = initState();
+  const before = JSON.stringify(s);
+  recordCorrect(s);
+  assert.equal(JSON.stringify(s), before);
+});
+
+test('isRewardStage: 아침(stageIndex 3)에서 true', () => {
+  const s = { ...initState(), stageIndex: 3 };
+  assert.equal(isRewardStage(s), true);
+  assert.equal(isRewardStage(initState()), false);
+});
+
+test('finishDay: 블록 +1, 날짜 +1, 단계 리셋', () => {
+  const s = { ...initState(), stageIndex: 3, blocks: 2, day: 1 };
+  const next = finishDay(s);
+  assert.equal(next.blocks, 3);
+  assert.equal(next.day, 2);
+  assert.equal(next.stageIndex, 0);
+  assert.equal(next.questionInStage, 0);
 });

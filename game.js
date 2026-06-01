@@ -46,3 +46,33 @@ export function initState() {
     muted: false,
   };
 }
+
+export function isRewardStage(state) {
+  return STAGES[state.stageIndex].op === 'reward';
+}
+
+// 정답 처리: 순수 함수. 새 상태를 반환한다.
+export function recordCorrect(state) {
+  const stage = STAGES[state.stageIndex];
+  const next = { ...state };
+  if (stage.reward === 'diamonds') next.diamonds += 1;
+  else if (stage.reward === 'animals') next.animals += 1;
+
+  next.questionInStage = state.questionInStage + 1;
+  if (next.questionInStage >= QUESTIONS_PER_STAGE) {
+    next.questionInStage = 0;
+    next.stageIndex = state.stageIndex + 1; // 다음 단계 (마지막은 아침=보상)
+  }
+  return next;
+}
+
+// 하루 마무리: 아침(보상) 단계에서 호출. 집 블록 +1, 다음 날로.
+export function finishDay(state) {
+  return {
+    ...state,
+    blocks: state.blocks + 1,
+    day: state.day + 1,
+    stageIndex: 0,
+    questionInStage: 0,
+  };
+}
