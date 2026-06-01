@@ -4,6 +4,7 @@ import { randInt, makeProblem } from '../game.js';
 import { checkAnswer } from '../game.js';
 import { initState, STAGES, QUESTIONS_PER_STAGE } from '../game.js';
 import { recordCorrect, isRewardStage, finishDay } from '../game.js';
+import { houseView } from '../game.js';
 
 // 결정적 테스트를 위해 가짜 rng(고정 시퀀스)를 쓴다.
 function seqRng(values) {
@@ -110,4 +111,18 @@ test('finishDay: 블록 +1, 날짜 +1, 단계 리셋', () => {
   assert.equal(next.day, 2);
   assert.equal(next.stageIndex, 0);
   assert.equal(next.questionInStage, 0);
+});
+
+test('houseView: 블록 0이면 토대만, 블록이 늘면 🟫 개수 증가(상한까지)', () => {
+  const v0 = houseView(0);
+  const v3 = houseView(3);
+  const count = (s) => (s.match(/🟫/g) || []).length;
+  assert.ok(count(v0) >= 1);
+  assert.ok(count(v3) > count(v0), 'blocks가 늘면 벽이 더 쌓여야 함');
+  // 상한: 매우 큰 값도 폭주하지 않음
+  assert.ok(count(houseView(999)) <= 30);
+});
+
+test('houseView: 지붕(🔺)이 포함된다', () => {
+  assert.ok(houseView(2).includes('🔺'));
 });

@@ -76,3 +76,15 @@ export function finishDay(state) {
     questionInStage: 0,
   };
 }
+
+// 집 그림을 여러 줄 문자열로 만든다. blocks가 클수록 벽이 높아진다(최대 5층).
+export function houseView(blocks) {
+  const width = 4;
+  const wallRows = Math.max(1, Math.min(blocks + 1, 5)); // 1~5층
+  const roof = '🔺'.repeat(width);
+  const wall = '🟫'.repeat(width);
+  const rows = [roof];
+  for (let i = 0; i < wallRows; i++) rows.push(wall);
+  rows.push('🚪'.padEnd(width, '🟫')); // 문 달린 1층
+  return rows.join('\n');
+}
