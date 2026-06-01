@@ -24,3 +24,22 @@ test('makeProblem add: 두 수는 1 이상, 합은 10 이하', () => {
     assert.equal(p.answer, p.a + p.b);
   }
 });
+
+test('makeProblem sub: 결과는 0 이상, 큰 수는 10 이하', () => {
+  const realRng = Math.random;
+  for (let n = 0; n < 500; n++) {
+    const p = makeProblem('sub', realRng);
+    assert.equal(p.op, 'sub');
+    assert.ok(p.a >= 2 && p.a <= 10, `a=${p.a}`);
+    assert.ok(p.b >= 1 && p.b <= p.a, `b=${p.b}, a=${p.a}`);
+    assert.ok(p.answer >= 0, `answer=${p.answer}`);
+    assert.equal(p.answer, p.a - p.b);
+  }
+});
+
+test('makeProblem mix: rng<0.5면 add, 아니면 sub', () => {
+  const addP = makeProblem('mix', () => 0.0);
+  assert.equal(addP.op, 'add');
+  const subP = makeProblem('mix', () => 0.9);
+  assert.equal(subP.op, 'sub');
+});

@@ -5,10 +5,18 @@ export function randInt(rng, min, max) {
 
 // op: 'add' | 'sub' | 'mix'. 1~10 범위, 받아올림/내림 없음.
 export function makeProblem(op, rng) {
+  if (op === 'mix') {
+    op = rng() < 0.5 ? 'add' : 'sub';
+  }
   if (op === 'add') {
     const a = randInt(rng, 1, 9);
-    const b = randInt(rng, 1, 10 - a); // 10 - a >= 1
+    const b = randInt(rng, 1, 10 - a);
     return { a, b, op: 'add', answer: a + b };
+  }
+  if (op === 'sub') {
+    const a = randInt(rng, 2, 10);     // 빼이는 수(큰 수)
+    const b = randInt(rng, 1, a);      // 빼는 수
+    return { a, b, op: 'sub', answer: a - b };
   }
   throw new Error(`unknown op: ${op}`);
 }
