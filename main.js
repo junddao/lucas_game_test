@@ -103,7 +103,7 @@ function afterAnswer() {
 }
 
 function showReward() {
-  $('stageTitle').textContent = STAGES[3].name;
+  $('stageTitle').textContent = STAGES[STAGES.length - 1].name;
   $('problem').hidden = true;
   $('pad').hidden = true;
   $('feedback').textContent = '';

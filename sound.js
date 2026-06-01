@@ -20,7 +20,7 @@ export function playTone(kind, isMuted = muted) {
   const audio = getCtx();
   if (!audio) return;
   // 모바일: 사용자 터치 이후에 호출되므로 resume 가능
-  if (audio.state === 'suspended') audio.resume();
+  if (audio.state === 'suspended') audio.resume().catch(() => {});
 
   const osc = audio.createOscillator();
   const gain = audio.createGain();
