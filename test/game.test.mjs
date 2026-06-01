@@ -7,12 +7,6 @@ import { recordCorrect, isRewardStage, finishDay } from '../game.js';
 import { houseView } from '../game.js';
 import { saveState, loadState, STORAGE_KEY } from '../game.js';
 
-// 결정적 테스트를 위해 가짜 rng(고정 시퀀스)를 쓴다.
-function seqRng(values) {
-  let i = 0;
-  return () => values[i++ % values.length];
-}
-
 test('randInt: rng 0 → min, rng 0.999 → max', () => {
   assert.equal(randInt(() => 0, 1, 9), 1);
   assert.equal(randInt(() => 0.999, 1, 9), 9);
@@ -114,14 +108,21 @@ test('finishDay: 블록 +1, 날짜 +1, 단계 리셋', () => {
   assert.equal(next.questionInStage, 0);
 });
 
+test('finishDay는 원본 상태를 변경하지 않는다(순수)', () => {
+  const s = { ...initState(), stageIndex: 3 };
+  const before = JSON.stringify(s);
+  finishDay(s);
+  assert.equal(JSON.stringify(s), before);
+});
+
 test('houseView: 블록 0이면 토대만, 블록이 늘면 🟫 개수 증가(상한까지)', () => {
   const v0 = houseView(0);
   const v3 = houseView(3);
   const count = (s) => (s.match(/🟫/g) || []).length;
   assert.ok(count(v0) >= 1);
   assert.ok(count(v3) > count(v0), 'blocks가 늘면 벽이 더 쌓여야 함');
-  // 상한: 매우 큰 값도 폭주하지 않음
-  assert.ok(count(houseView(999)) <= 30);
+  // 상한: 매우 큰 값도 폭주하지 않음 (벽 5층×4 + 문 행 width-1=3 = 23)
+  assert.equal(count(houseView(999)), 23);
 });
 
 test('houseView: 지붕(🔺)이 포함된다', () => {

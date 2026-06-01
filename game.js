@@ -26,6 +26,7 @@ export function checkAnswer(problem, guess) {
 }
 
 export const QUESTIONS_PER_STAGE = 3;
+export const HOUSE_WIDTH = 4;
 
 // reward: 정답 시 늘어나는 자원 키. 'reward' op 단계(아침)는 문제 없이 보상만.
 export const STAGES = [
@@ -61,7 +62,7 @@ export function recordCorrect(state) {
   next.questionInStage = state.questionInStage + 1;
   if (next.questionInStage >= QUESTIONS_PER_STAGE) {
     next.questionInStage = 0;
-    next.stageIndex = state.stageIndex + 1; // 다음 단계 (마지막은 아침=보상)
+    next.stageIndex = Math.min(state.stageIndex + 1, STAGES.length - 1); // 다음 단계 (마지막은 아침=보상)
   }
   return next;
 }
@@ -100,12 +101,12 @@ export function loadState(storage = globalThis.localStorage) {
 
 // 집 그림을 여러 줄 문자열로 만든다. blocks가 클수록 벽이 높아진다(최대 5층).
 export function houseView(blocks) {
-  const width = 4;
+  const width = HOUSE_WIDTH;
   const wallRows = Math.max(1, Math.min(blocks + 1, 5)); // 1~5층
   const roof = '🔺'.repeat(width);
   const wall = '🟫'.repeat(width);
   const rows = [roof];
   for (let i = 0; i < wallRows; i++) rows.push(wall);
-  rows.push('🚪'.padEnd(width, '🟫')); // 문 달린 1층
+  rows.push('🚪' + '🟫'.repeat(width - 1)); // 문 달린 1층
   return rows.join('\n');
 }
