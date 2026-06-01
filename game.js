@@ -20,3 +20,7 @@ export function makeProblem(op, rng) {
   }
   throw new Error(`unknown op: ${op}`);
 }
+
+export function checkAnswer(problem, guess) {
+  return Number(guess) === problem.answer;
+}

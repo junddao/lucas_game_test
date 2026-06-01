@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { randInt, makeProblem } from '../game.js';
+import { checkAnswer } from '../game.js';
 
 // 결정적 테스트를 위해 가짜 rng(고정 시퀀스)를 쓴다.
 function seqRng(values) {
@@ -42,4 +43,11 @@ test('makeProblem mix: rng<0.5면 add, 아니면 sub', () => {
   assert.equal(addP.op, 'add');
   const subP = makeProblem('mix', () => 0.9);
   assert.equal(subP.op, 'sub');
+});
+
+test('checkAnswer: 숫자/문자열 입력 모두 비교', () => {
+  const p = { a: 3, b: 4, op: 'add', answer: 7 };
+  assert.equal(checkAnswer(p, 7), true);
+  assert.equal(checkAnswer(p, '7'), true); // 버튼 value는 문자열일 수 있음
+  assert.equal(checkAnswer(p, 6), false);
 });
