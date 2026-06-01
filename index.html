@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>스티브의 하루 - 더하기 빼기</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <div class="statusbar">
+      <span>💎 <span id="diamonds">0</span></span>
+      <span>🐑 <span id="animals">0</span></span>
+      <span>📅 <span id="day">1</span>일</span>
+      <button class="muted-toggle" id="mute" title="소리 켜기/끄기">🔊</button>
+    </div>
+
+    <div class="stage-title" id="stageTitle">☀️ 낮 - 광물 캐기</div>
+    <div class="feedback" id="feedback"></div>
+    <div class="problem" id="problem"></div>
+    <div class="pad" id="pad"></div>
+
+    <div class="center-screen" id="rewardScreen" hidden>
+      <div class="house" id="house"></div>
+      <p id="rewardText"></p>
+      <button class="big-btn" id="nextDay">다음 날로 ➡️</button>
+    </div>
+  </div>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>
