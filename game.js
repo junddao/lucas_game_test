@@ -24,3 +24,25 @@ export function makeProblem(op, rng) {
 export function checkAnswer(problem, guess) {
   return Number(guess) === problem.answer;
 }
+
+export const QUESTIONS_PER_STAGE = 3;
+
+// reward: 정답 시 늘어나는 자원 키. 'reward' op 단계(아침)는 문제 없이 보상만.
+export const STAGES = [
+  { key: 'day',     name: '☀️ 낮 - 광물 캐기',   op: 'add', reward: 'diamonds', emoji: '💎' },
+  { key: 'evening', name: '🌆 저녁 - 동물 키우기', op: 'mix', reward: 'animals',  emoji: '🐑' },
+  { key: 'night',   name: '🌙 밤 - 좀비 막기',    op: 'sub', reward: 'diamonds', emoji: '🧟' },
+  { key: 'morning', name: '🌄 아침 - 집 짓기',    op: 'reward', reward: null,    emoji: '🏠' },
+];
+
+export function initState() {
+  return {
+    day: 1,
+    stageIndex: 0,
+    questionInStage: 0,
+    diamonds: 0,
+    animals: 0,
+    blocks: 0,
+    muted: false,
+  };
+}

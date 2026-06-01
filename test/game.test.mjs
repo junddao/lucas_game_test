@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { randInt, makeProblem } from '../game.js';
 import { checkAnswer } from '../game.js';
+import { initState, STAGES, QUESTIONS_PER_STAGE } from '../game.js';
 
 // 결정적 테스트를 위해 가짜 rng(고정 시퀀스)를 쓴다.
 function seqRng(values) {
@@ -50,4 +51,22 @@ test('checkAnswer: 숫자/문자열 입력 모두 비교', () => {
   assert.equal(checkAnswer(p, 7), true);
   assert.equal(checkAnswer(p, '7'), true); // 버튼 value는 문자열일 수 있음
   assert.equal(checkAnswer(p, 6), false);
+});
+
+test('STAGES: 4단계(낮/저녁/밤/아침), 마지막은 보상 단계', () => {
+  assert.equal(STAGES.length, 4);
+  assert.deepEqual(STAGES.map(s => s.op), ['add', 'mix', 'sub', 'reward']);
+  assert.equal(STAGES[3].reward, null); // 아침은 문제 없음
+});
+
+test('initState: 1일차, 0단계, 자원 0', () => {
+  const s = initState();
+  assert.equal(s.day, 1);
+  assert.equal(s.stageIndex, 0);
+  assert.equal(s.questionInStage, 0);
+  assert.equal(s.diamonds, 0);
+  assert.equal(s.animals, 0);
+  assert.equal(s.blocks, 0);
+  assert.equal(s.muted, false);
+  assert.equal(QUESTIONS_PER_STAGE, 3);
 });
