@@ -77,6 +77,27 @@ export function finishDay(state) {
   };
 }
 
+export const STORAGE_KEY = 'mc-math-save';
+
+export function saveState(state, storage = globalThis.localStorage) {
+  try {
+    storage.setItem(STORAGE_KEY, JSON.stringify(state));
+    return true;
+  } catch {
+    return false; // localStorage 없음/용량초과 등 → 게임은 계속 동작
+  }
+}
+
+export function loadState(storage = globalThis.localStorage) {
+  try {
+    const raw = storage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw);
+  } catch {
+    return null;
+  }
+}
+
 // 집 그림을 여러 줄 문자열로 만든다. blocks가 클수록 벽이 높아진다(최대 5층).
 export function houseView(blocks) {
   const width = 4;

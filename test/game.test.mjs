@@ -5,6 +5,7 @@ import { checkAnswer } from '../game.js';
 import { initState, STAGES, QUESTIONS_PER_STAGE } from '../game.js';
 import { recordCorrect, isRewardStage, finishDay } from '../game.js';
 import { houseView } from '../game.js';
+import { saveState, loadState, STORAGE_KEY } from '../game.js';
 
 // 결정적 테스트를 위해 가짜 rng(고정 시퀀스)를 쓴다.
 function seqRng(values) {
@@ -125,4 +126,37 @@ test('houseView: 블록 0이면 토대만, 블록이 늘면 🟫 개수 증가(�
 
 test('houseView: 지붕(🔺)이 포함된다', () => {
   assert.ok(houseView(2).includes('🔺'));
+});
+
+// 메모리 기반 가짜 storage
+function fakeStorage() {
+  const map = new Map();
+  return {
+    getItem: (k) => (map.has(k) ? map.get(k) : null),
+    setItem: (k, v) => map.set(k, String(v)),
+  };
+}
+
+test('save → load 라운드트립', () => {
+  const store = fakeStorage();
+  const s = { ...initState(), diamonds: 5, day: 3 };
+  assert.equal(saveState(s, store), true);
+  const loaded = loadState(store);
+  assert.deepEqual(loaded, s);
+  assert.ok(STORAGE_KEY.length > 0);
+});
+
+test('저장 데이터 없으면 load는 null', () => {
+  assert.equal(loadState(fakeStorage()), null);
+});
+
+test('손상된 JSON이면 load는 null(앱이 죽지 않음)', () => {
+  const store = fakeStorage();
+  store.setItem(STORAGE_KEY, '{깨진 json');
+  assert.equal(loadState(store), null);
+});
+
+test('setItem이 실패해도 save는 false 반환(throw 안 함)', () => {
+  const badStore = { getItem: () => null, setItem: () => { throw new Error('quota'); } };
+  assert.equal(saveState(initState(), badStore), false);
 });
