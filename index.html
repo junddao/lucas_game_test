@@ -7,7 +7,40 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <div class="world-backdrop" aria-hidden="true">
+    <div class="sun"></div>
+    <div class="moon"></div>
+    <div class="cloud cloud-a"></div>
+    <div class="cloud cloud-b"></div>
+    <div class="mountain"></div>
+    <div class="ground-strip">
+      <span></span><span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span><span></span>
+    </div>
+  </div>
+
   <div id="app">
+    <div class="start-screen" id="startScreen">
+      <div class="start-panel">
+        <div class="start-title">스티브의 수학 월드</div>
+        <div class="start-subtitle">난이도를 고르고 모험을 시작해!</div>
+        <div class="difficulty-grid" id="difficultyGrid">
+          <button class="difficulty-card" data-difficulty="easy">
+            <strong>쉬움</strong>
+            <span>답 0~10</span>
+          </button>
+          <button class="difficulty-card" data-difficulty="normal">
+            <strong>보통</strong>
+            <span>답 0~20</span>
+          </button>
+          <button class="difficulty-card" data-difficulty="hard">
+            <strong>어려움</strong>
+            <span>답 0~50</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
     <div class="statusbar">
       <span>💎 <span id="diamonds">0</span></span>
       <span>🐑 <span id="animals">0</span></span>
@@ -18,6 +51,7 @@
     <div class="stage-title" id="stageTitle">☀️ 낮 - 광물 캐기</div>
     <div class="feedback" id="feedback"></div>
     <div class="problem" id="problem"></div>
+    <div class="answer-display" id="answerDisplay">?</div>
     <div class="pad" id="pad"></div>
 
     <div class="center-screen" id="rewardScreen" hidden>

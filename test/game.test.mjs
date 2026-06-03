@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { randInt, makeProblem } from '../game.js';
+import { randInt, makeProblem, DIFFICULTIES } from '../game.js';
 import { checkAnswer } from '../game.js';
 import { initState, STAGES, QUESTIONS_PER_STAGE } from '../game.js';
 import { recordCorrect, isRewardStage, finishDay } from '../game.js';
@@ -24,6 +24,20 @@ test('makeProblem add: 두 수는 1 이상, 합은 10 이하', () => {
   }
 });
 
+test('makeProblem add: 난이도에 따라 합의 최대값이 달라진다', () => {
+  assert.equal(DIFFICULTIES.easy.maxAnswer, 10);
+  assert.equal(DIFFICULTIES.normal.maxAnswer, 20);
+  assert.equal(DIFFICULTIES.hard.maxAnswer, 50);
+
+  for (const key of Object.keys(DIFFICULTIES)) {
+    for (let n = 0; n < 500; n++) {
+      const p = makeProblem('add', Math.random, key);
+      assert.ok(p.a + p.b <= DIFFICULTIES[key].maxAnswer, `${key}: sum=${p.a + p.b}`);
+      assert.equal(p.answer, p.a + p.b);
+    }
+  }
+});
+
 test('makeProblem sub: 결과는 0 이상, 큰 수는 10 이하', () => {
   const realRng = Math.random;
   for (let n = 0; n < 500; n++) {
@@ -33,6 +47,17 @@ test('makeProblem sub: 결과는 0 이상, 큰 수는 10 이하', () => {
     assert.ok(p.b >= 1 && p.b <= p.a, `b=${p.b}, a=${p.a}`);
     assert.ok(p.answer >= 0, `answer=${p.answer}`);
     assert.equal(p.answer, p.a - p.b);
+  }
+});
+
+test('makeProblem sub: 난이도에 따라 큰 수의 최대값이 달라진다', () => {
+  for (const key of Object.keys(DIFFICULTIES)) {
+    for (let n = 0; n < 500; n++) {
+      const p = makeProblem('sub', Math.random, key);
+      assert.ok(p.a <= DIFFICULTIES[key].maxAnswer, `${key}: a=${p.a}`);
+      assert.ok(p.b <= p.a, `${key}: b=${p.b}, a=${p.a}`);
+      assert.equal(p.answer, p.a - p.b);
+    }
   }
 });
 
@@ -65,6 +90,7 @@ test('initState: 1일차, 0단계, 자원 0', () => {
   assert.equal(s.animals, 0);
   assert.equal(s.blocks, 0);
   assert.equal(s.muted, false);
+  assert.equal(s.difficulty, null);
   assert.equal(QUESTIONS_PER_STAGE, 3);
 });
 

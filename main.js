@@ -1,9 +1,10 @@
 import {
-  STAGES, QUESTIONS_PER_STAGE, makeProblem, checkAnswer,
+  STAGES, QUESTIONS_PER_STAGE, DIFFICULTIES, makeProblem, checkAnswer,
   initState, recordCorrect, isRewardStage, finishDay,
   houseView, saveState, loadState,
 } from './game.js';
-import { playTone, setMuted } from './sound.js';
+import { countSlots } from './problemView.js';
+import { playTone, setMuted, startBgm } from './sound.js';
 
 const $ = (id) => document.getElementById(id);
 const rng = Math.random;
@@ -12,15 +13,62 @@ let state = loadState() || initState();
 let current = null;     // 현재 문제
 let wrongCount = 0;     // 현재 문제 오답 횟수
 let locked = false;     // 중복 터치 방지
+let answerInput = '';
 
 const STAGE_EMOJI = { add: '💎', sub: '🧟', mix: '🐑' };
 
-function emojiRow(n, emoji) {
-  return emoji.repeat(n);
-}
-
 function opSymbol(op) {
   return op === 'add' ? '➕' : '➖';
+}
+
+function makeCountGrid(count, emoji) {
+  const grid = document.createElement('div');
+  grid.className = 'count-grid';
+  grid.setAttribute('aria-label', `${count}개`);
+
+  for (const slot of countSlots(count, emoji)) {
+    const cell = document.createElement('span');
+    cell.className = slot.filled ? 'count-cell filled' : 'count-cell empty';
+    cell.textContent = slot.label;
+    grid.appendChild(cell);
+  }
+
+  return grid;
+}
+
+function makeOperand(count, emoji) {
+  const operand = document.createElement('div');
+  operand.className = 'operand';
+
+  const label = document.createElement('div');
+  label.className = 'operand-label';
+  label.textContent = `${count}개`;
+
+  operand.appendChild(makeCountGrid(count, emoji));
+  operand.appendChild(label);
+  return operand;
+}
+
+function renderProblemView(problem, emoji) {
+  const problemEl = $('problem');
+  problemEl.innerHTML = '';
+
+  const visual = document.createElement('div');
+  visual.className = 'problem-visual';
+  visual.appendChild(makeOperand(problem.a, emoji));
+
+  const operator = document.createElement('div');
+  operator.className = 'operator';
+  operator.textContent = opSymbol(problem.op);
+  visual.appendChild(operator);
+  visual.appendChild(makeOperand(problem.b, emoji));
+
+  const equation = document.createElement('div');
+  equation.className = 'equation';
+  equation.textContent = `${problem.a} ${problem.op === 'add' ? '+' : '-'} ${problem.b} = ?`;
+
+  problemEl.appendChild(visual);
+  problemEl.appendChild(equation);
 }
 
 function renderStatus() {
@@ -30,31 +78,64 @@ function renderStatus() {
   $('mute').textContent = state.muted ? '🔇' : '🔊';
 }
 
+function renderAnswerInput() {
+  $('answerDisplay').textContent = answerInput || '?';
+}
+
+function setStageSkin(stage) {
+  document.body.dataset.stage = stage.key;
+}
+
 function buildPad() {
   const pad = $('pad');
   pad.innerHTML = '';
-  for (let i = 0; i <= 10; i++) {
+  const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '←', '0', '✓'];
+  for (const key of keys) {
     const b = document.createElement('button');
-    b.textContent = String(i);
-    b.value = String(i);
-    b.addEventListener('click', () => onGuess(i));
+    b.textContent = key;
+    b.value = key;
+    if (key === '←') b.className = 'utility';
+    if (key === '✓') b.className = 'confirm';
+    b.addEventListener('click', () => onPadKey(key));
     pad.appendChild(b);
   }
 }
 
+function onPadKey(key) {
+  if (locked) return;
+  startBgm(state.muted);
+
+  if (key === '←') {
+    answerInput = answerInput.slice(0, -1);
+    renderAnswerInput();
+    return;
+  }
+
+  if (key === '✓') {
+    if (!answerInput) return;
+    onGuess(Number(answerInput));
+    return;
+  }
+
+  if (answerInput.length >= 2) return;
+  answerInput = answerInput === '0' ? key : answerInput + key;
+  renderAnswerInput();
+}
+
 function showProblem() {
   const stage = STAGES[state.stageIndex];
+  setStageSkin(stage);
   $('stageTitle').textContent =
     `${stage.name}  (${state.questionInStage + 1}/${QUESTIONS_PER_STAGE})`;
   const emoji = STAGE_EMOJI[stage.op] || '⬛';
-  current = makeProblem(stage.op, rng);
+  current = makeProblem(stage.op, rng, state.difficulty || 'easy');
   wrongCount = 0;
   locked = false;
+  answerInput = '';
+  renderAnswerInput();
   $('feedback').textContent = '';
   $('feedback').className = 'feedback';
-  $('problem').innerHTML =
-    `<div>${emojiRow(current.a, emoji)} ${opSymbol(current.op)} ${emojiRow(current.b, emoji)}</div>` +
-    `<div style="margin-top:8px">${current.a} ${opSymbol(current.op)} ${current.b} = ?</div>`;
+  renderProblemView(current, emoji);
 }
 
 function onGuess(guess) {
@@ -103,8 +184,11 @@ function afterAnswer() {
 }
 
 function showReward() {
-  $('stageTitle').textContent = STAGES[STAGES.length - 1].name;
+  const stage = STAGES[STAGES.length - 1];
+  setStageSkin(stage);
+  $('stageTitle').textContent = stage.name;
   $('problem').hidden = true;
+  $('answerDisplay').hidden = true;
   $('pad').hidden = true;
   $('feedback').textContent = '';
   $('rewardScreen').hidden = false;
@@ -118,9 +202,32 @@ function startNextDay() {
   saveState(state);
   $('rewardScreen').hidden = true;
   $('problem').hidden = false;
+  $('answerDisplay').hidden = false;
   $('pad').hidden = false;
   renderStatus();
   showProblem();
+}
+
+function startGame(difficulty) {
+  state = { ...initState(), difficulty, muted: state.muted };
+  saveState(state);
+  $('startScreen').hidden = true;
+  $('problem').hidden = false;
+  $('answerDisplay').hidden = false;
+  $('pad').hidden = false;
+  renderStatus();
+  showProblem();
+}
+
+function renderStartScreen() {
+  $('problem').hidden = true;
+  $('answerDisplay').hidden = true;
+  $('pad').hidden = true;
+  $('rewardScreen').hidden = true;
+  $('startScreen').hidden = false;
+  $('stageTitle').textContent = '난이도 선택';
+  $('feedback').textContent = '';
+  document.body.dataset.stage = 'day';
 }
 
 function init() {
@@ -130,13 +237,24 @@ function init() {
   $('mute').addEventListener('click', () => {
     state = { ...state, muted: !state.muted };
     setMuted(state.muted);
+    startBgm(state.muted);
     saveState(state);
     renderStatus();
   });
   $('nextDay').addEventListener('click', startNextDay);
+  for (const button of $('difficultyGrid').querySelectorAll('button')) {
+    button.addEventListener('click', () => {
+      const difficulty = button.dataset.difficulty;
+      if (DIFFICULTIES[difficulty]) startGame(difficulty);
+    });
+  }
 
-  if (isRewardStage(state)) showReward();
-  else showProblem();
+  if (!state.difficulty) renderStartScreen();
+  else {
+    $('startScreen').hidden = true;
+    if (isRewardStage(state)) showReward();
+    else showProblem();
+  }
 }
 
 init();

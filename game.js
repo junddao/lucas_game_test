@@ -3,18 +3,29 @@ export function randInt(rng, min, max) {
   return min + Math.floor(rng() * (max - min + 1));
 }
 
-// op: 'add' | 'sub' | 'mix'. 1~10 범위, 받아올림/내림 없음.
-export function makeProblem(op, rng) {
+export const DIFFICULTIES = {
+  easy: { name: '쉬움', maxAnswer: 10 },
+  normal: { name: '보통', maxAnswer: 20 },
+  hard: { name: '어려움', maxAnswer: 50 },
+};
+
+function difficultyConfig(difficulty) {
+  return DIFFICULTIES[difficulty] || DIFFICULTIES.easy;
+}
+
+// op: 'add' | 'sub' | 'mix'. 난이도별 maxAnswer 안에서 음수 없는 문제를 만든다.
+export function makeProblem(op, rng, difficulty = 'easy') {
   if (op === 'mix') {
     op = rng() < 0.5 ? 'add' : 'sub';
   }
+  const { maxAnswer } = difficultyConfig(difficulty);
   if (op === 'add') {
-    const a = randInt(rng, 1, 9);
-    const b = randInt(rng, 1, 10 - a);
+    const a = randInt(rng, 1, maxAnswer - 1);
+    const b = randInt(rng, 1, maxAnswer - a);
     return { a, b, op: 'add', answer: a + b };
   }
   if (op === 'sub') {
-    const a = randInt(rng, 2, 10);     // 빼이는 수(큰 수)
+    const a = randInt(rng, 2, maxAnswer); // 빼이는 수(큰 수)
     const b = randInt(rng, 1, a);      // 빼는 수
     return { a, b, op: 'sub', answer: a - b };
   }
@@ -45,6 +56,7 @@ export function initState() {
     animals: 0,
     blocks: 0,
     muted: false,
+    difficulty: null,
   };
 }
 
